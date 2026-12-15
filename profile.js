@@ -29,6 +29,9 @@ window.PROFILE = {
     // Main action photo at the top. Use the photo optimizer (tools/photo-optimizer.html),
     // name the photo "hero", and put both files in the photos folder.
     heroPhoto: "photos/hero.webp",
+    // Which part of the photo stays in view when the screen crops it:
+    // "left/right %  top/bottom %". Lower second number = keep more of the top.
+    heroFocus: "45% 6%",
 
     // Pink badges under the name. Put the strongest credential first.
     badges: [
@@ -40,7 +43,7 @@ window.PROFILE = {
   links: {
     email: "brooklyngarro2029@gmail.com",  // her dedicated recruiting email
     instagram: "brooklyngarro2029",  // just the handle, without the @
-    fieldlevel: "",     // TBD. Paste the full link to her FieldLevel profile, e.g. "https://www.fieldlevel.com/app/profile/..."
+    fieldlevel: "https://www.fieldlevel.com/app/profile/brooklyn.garro/flagfootballwomen",  // full link to her FieldLevel profile, e.g. "https://www.fieldlevel.com/app/profile/..."
     youtubeChannel: "", // full link to your YouTube channel or playlist (optional)
     hudl: ""            // full link to a Hudl profile (optional)
   },
@@ -141,13 +144,15 @@ window.PROFILE = {
 
   // Action photos. Use the photo optimizer, then list each file here.
   // The optimizer also makes a small "-thumb" version that the page loads automatically.
+  // The first photo is shown largest. "focus" works like heroFocus: it keeps that
+  // part of the photo in view in the small grid squares (the full photo shows when tapped).
   gallery: [
-    { src: "photos/action-1.webp", caption: "#12 · Catch vs. Opponent · Tournament 2026" },
-    { src: "photos/action-2.webp", caption: "#12 · Interception · Tournament 2026" },
-    { src: "photos/action-3.webp", caption: "#12 · Flag pull · Tournament 2026" },
-    { src: "photos/action-4.webp", caption: "" },
-    { src: "photos/action-5.webp", caption: "" },
-    { src: "photos/action-6.webp", caption: "" }
+    { src: "photos/action-6.webp", focus: "60% 25%", caption: "#12 · High-point catch · NS Elite Vipers" },
+    { src: "photos/action-2.webp", focus: "20% 40%", caption: "Team Texas · USA Football Summer Series, Los Angeles 2026" },
+    { src: "photos/action-3.webp", focus: "50% 40%", caption: "#12 · NS Elite Vipers" },
+    { src: "photos/action-4.webp", focus: "35% 50%", caption: "#12 · Catch along the sideline · NS Elite Vipers" },
+    { src: "photos/action-5.webp", focus: "45% 40%", caption: "#12 · Reaching for the end zone · NS Elite Vipers" },
+    { src: "photos/action-1.webp", focus: "60% 15%", caption: "All-Tournament Team · USA Football Stars and States 2026" }
   ],
 
   teams: [

@@ -73,7 +73,8 @@
   if (has(pl.heroPhoto)) {
     var hi = el("img", {
       src: pl.heroPhoto,
-      srcset: thumbOf(pl.heroPhoto) + " 600w, " + pl.heroPhoto + " 1600w",
+      srcset: thumbOf(pl.heroPhoto) + " 600w, " + pl.heroPhoto + " 1170w",
+      style: has(pl.heroFocus) ? "object-position:" + pl.heroFocus.replace(/[^\d.% a-z]/gi, "") : null,
       sizes: "(max-width: 760px) 100vw, 760px",
       alt: fullName + " making a play",
       fetchpriority: "high",
@@ -185,7 +186,10 @@
     var ok = photos.map(function () { return true; });
     var grid = el("div", { class: "gallery" });
     photos.forEach(function (g, i) {
-      var img = el("img", { src: thumbOf(g.src), alt: g.caption || (fullName + " action photo"), loading: "lazy", decoding: "async" });
+      var img = el("img", {
+        src: thumbOf(g.src), alt: g.caption || (fullName + " action photo"), loading: "lazy", decoding: "async",
+        style: has(g.focus) ? "object-position:" + g.focus.replace(/[^\d.% a-z]/gi, "") : null
+      });
       var b = el("button", { type: "button", "aria-label": "View photo" + (g.caption ? ": " + g.caption : "") }, img);
       img.addEventListener("error", function () {
         ok[i] = false;

@@ -1,6 +1,9 @@
 # Local preview settings (not part of the site)
 .claude/
 
+# Visual Studio settings (not part of the site)
+.vs/
+
 # Original, full-size photos: keep them out of the public site
 originals/
 

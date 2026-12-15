@@ -173,16 +173,17 @@ a { color: var(--pink); }
 }
 .gallery button:first-child { grid-column: span 2; aspect-ratio: 16 / 9; }
 .gallery button:last-child:nth-child(even) { grid-column: span 2; aspect-ratio: 16 / 9; }
-.gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .gallery button:hover img { transform: scale(1.03); }
 .gallery .missing-label {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   color: var(--dim); font-size: 13px;
 }
 @media (min-width: 600px) {
-  .gallery { grid-template-columns: repeat(3, 1fr); }
-  .gallery button:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-  .gallery button:last-child:nth-child(even) { grid-column: auto; aspect-ratio: 4 / 3; }
+  .gallery { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 180px; }
+  .gallery button, .gallery button:first-child, .gallery button:last-child:nth-child(even) { aspect-ratio: auto; }
+  .gallery button:first-child { grid-column: span 2; grid-row: span 2; }
+  .gallery button:last-child:nth-child(even) { grid-column: auto; }
 }
 
 /* Lists */
@@ -233,7 +234,7 @@ footer { margin-top: 40px; color: var(--dim); font-size: 13px; text-align: cente
 :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 
 @media (min-width: 760px) {
-  .hero { margin: 0; border-radius: 0 0 14px 14px; min-height: 480px; }
+  .hero { margin: 0; border-radius: 0 0 14px 14px; min-height: 580px; }
   .name { font-size: 84px; }
 }
 
