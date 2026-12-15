@@ -142,12 +142,12 @@ window.PROFILE = {
   // Action photos. Use the photo optimizer, then list each file here.
   // The optimizer also makes a small "-thumb" version that the page loads automatically.
   gallery: [
-    { src: "photos/action-1.webp", caption: "#12 · Catch vs. Opponent · Tournament 2026" },
+    { src: "photos/action-6.webp", caption: "#12 · Catch vs. Opponent · Tournament 2026" },
     { src: "photos/action-2.webp", caption: "#12 · Interception · Tournament 2026" },
-    { src: "photos/action-3.webp", caption: "#12 · Flag pull · Tournament 2026" },
+    { src: "photos/action-1.webp", caption: "#12 · Flag pull · Tournament 2026" },
     { src: "photos/action-4.webp", caption: "" },
     { src: "photos/action-5.webp", caption: "" },
-    { src: "photos/action-6.webp", caption: "" }
+    { src: "photos/action-3.webp", caption: "" }
   ],
 
   teams: [
