@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo optimizer</title>
+<style>
+  :root { --bg:#0b0b0b; --panel:#161616; --line:#2c2c2c; --text:#f4f4f4; --muted:#b5b5b5; --pink:#ff3ea5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  .drop { border: 2px dashed #444; border-radius: 12px; padding: 32px 16px; text-align: center; cursor: pointer; }
+  .drop.over { border-color: var(--pink); background: #1a0d14; }
+  .opts { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 16px 0; }
+  label { color: var(--muted); font-size: 14px; }
+  input[type=text], select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  button, .dl { background: var(--pink); color: #0b0b0b; border: 0; border-radius: 8px; padding: 8px 14px; font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .item { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; background: var(--panel); border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .item img { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; }
+  .item .meta { font-size: 14px; color: var(--muted); }
+  .item .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .item .dl { padding: 5px 10px; font-size: 13px; }
+  .err { color: #ff8a8a; }
+  code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Photo optimizer</h1>
+  <p>Drop photos here to make small, fast-loading versions for the site. Everything happens on this computer: nothing is uploaded. Location data and other hidden details are removed.</p>
+
+  <div class="opts">
+    <label>Use for
+      <select id="kind">
+        <option value="gallery">Gallery photo</option>
+        <option value="hero">Header photo (hero)</option>
+      </select>
+    </label>
+    <label>File name
+      <input type="text" id="base" placeholder="action" size="14">
+    </label>
+  </div>
+  <p style="font-size:14px">Header photo: saved as <code>hero.webp</code> and <code>hero-thumb.webp</code>. Gallery: saved as <code>action-1.webp</code>, <code>action-1-thumb.webp</code>, and so on (change "action" above if you like). Move the files into the site's <code>photos</code> folder.</p>
+
+  <div class="drop" id="drop" tabindex="0" role="button">Drop photos here, or click to choose<input type="file" id="file" accept="image/*" multiple hidden></div>
+  <div id="out"></div>
+</main>
+<script>
+(function () {
+  var drop = document.getElementById("drop"), file = document.getElementById("file"), out = document.getElementById("out");
+  var counter = 0;
+  var SIZES = { hero: [1600, 600], gallery: [1400, 600] };
+
+  drop.addEventListener("click", function () { file.click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); drop.classList.remove("over"); handle(e.dataTransfer.files); });
+  file.addEventListener("change", function () { handle(file.files); file.value = ""; });
+
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB"; }
+
+  function slug(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+  function encode(bmp, width) {
+    var scale = Math.min(1, width / bmp.width);
+    var c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise(function (res, rej) {
+      c.toBlob(function (b) { b ? res(b) : rej(new Error("This browser can't save WebP. Try Chrome or Edge.")); }, "image/webp", 0.8);
+    });
+  }
+
+  function link(blob, name) {
+    var a = document.createElement("a");
+    a.className = "dl";
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.textContent = name + " (" + kb(blob.size) + ")";
+    return a;
+  }
+
+  async function handle(files) {
+    var kind = document.getElementById("kind").value;
+    var base = kind === "hero" ? "hero" : (slug(document.getElementById("base").value) || "action");
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var row = document.createElement("div");
+      row.className = "item";
+      out.prepend(row);
+      try {
+        var bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+        var name = kind === "hero" ? "hero" : base + "-" + (++counter);
+        var big = await encode(bmp, SIZES[kind][0]);
+        var small = await encode(bmp, SIZES[kind][1]);
+        var img = document.createElement("img");
+        img.src = URL.createObjectURL(small);
+        img.alt = "";
+        var info = document.createElement("div");
+        var meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = f.name + ": " + kb(f.size) + " → " + kb(big.size) + " (full) + " + kb(small.size) + " (thumb)";
+        var links = document.createElement("div");
+        links.className = "links";
+        links.append(link(big, name + ".webp"), link(small, name + "-thumb.webp"));
+        info.append(meta, links);
+        row.append(img, info);
+        bmp.close && bmp.close();
+      } catch (err) {
+        row.innerHTML = "";
+        var e = document.createElement("div");
+        e.className = "err";
+        e.textContent = f.name + ": " + (err && err.message ? err.message : "couldn't read this file.") + " iPhone HEIC photos: export as JPEG first, or set the iPhone camera to Most Compatible.";
+        row.style.gridTemplateColumns = "1fr";
+        row.append(e);
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
