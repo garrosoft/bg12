@@ -1,0 +1,10 @@
+# Local preview settings (not part of the site)
+.claude/
+
+# Original, full-size photos: keep them out of the public site
+originals/
+
+# System files
+Thumbs.db
+desktop.ini
+.DS_Store
